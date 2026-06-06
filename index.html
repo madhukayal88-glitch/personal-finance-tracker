@@ -1,0 +1,157 @@
+import React, { useState, useEffect } from "react";
+
+function App() {
+  const [transactions, setTransactions] = useState([]);
+  const [text, setText] = useState("");
+  const [amount, setAmount] = useState("");
+
+  useEffect(() => {
+    const data = JSON.parse(localStorage.getItem("transactions"));
+    if (data) setTransactions(data);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+  }, [transactions]);
+
+  const addTransaction = (e) => {
+    e.preventDefault();
+
+    if (!text || !amount) return;
+
+    const newTransaction = {
+      id: Date.now(),
+      text,
+      amount: Number(amount),
+    };
+
+    setTransactions([...transactions, newTransaction]);
+    setText("");
+    setAmount("");
+  };
+
+  const deleteTransaction = (id) => {
+    setTransactions(
+      transactions.filter((item) => item.id !== id)
+    );
+  };
+
+  const income = transactions
+    .filter((t) => t.amount > 0)
+    .reduce((a, b) => a + b.amount, 0);
+
+  const expense = transactions
+    .filter((t) => t.amount < 0)
+    .reduce((a, b) => a + b.amount, 0);
+
+  const balance = income + expense;
+
+  return (
+    <div
+      style={{
+        maxWidth: "500px",
+        margin: "30px auto",
+        padding: "20px",
+        background: "#fff",
+        borderRadius: "10px",
+        boxShadow: "0 0 10px #ccc",
+        fontFamily: "Arial",
+      }}
+    >
+      <h1 style={{ textAlign: "center" }}>
+        Personal Finance Tracker
+      </h1>
+
+      <h2 style={{ textAlign: "center" }}>
+        Balance: ₹{balance}
+      </h2>
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-around",
+          marginBottom: "20px",
+        }}
+      >
+        <div>
+          <h3>Income</h3>
+          <p>₹{income}</p>
+        </div>
+
+        <div>
+          <h3>Expense</h3>
+          <p>₹{Math.abs(expense)}</p>
+        </div>
+      </div>
+
+      <form onSubmit={addTransaction}>
+        <input
+          type="text"
+          placeholder="Description"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          style={{
+            width: "100%",
+            padding: "10px",
+            marginBottom: "10px",
+          }}
+        />
+
+        <input
+          type="number"
+          placeholder="Amount (+Income / -Expense)"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          style={{
+            width: "100%",
+            padding: "10px",
+            marginBottom: "10px",
+          }}
+        />
+
+        <button
+          type="submit"
+          style={{
+            width: "100%",
+            padding: "10px",
+          }}
+        >
+          Add Transaction
+        </button>
+      </form>
+
+      <h3>Transaction History</h3>
+
+      <ul style={{ listStyle: "none", padding: 0 }}>
+        {transactions.map((item) => (
+          <li
+            key={item.id}
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              background: "#eee",
+              padding: "10px",
+              marginTop: "10px",
+            }}
+          >
+            {item.text} - ₹{item.amount}
+
+            <button
+              onClick={() => deleteTransaction(item.id)}
+              style={{
+                background: "red",
+                color: "white",
+                border: "none",
+                padding: "5px 10px",
+              }}
+            >
+              Delete
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default App;
